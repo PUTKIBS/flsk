@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Hug Box 💙</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 10px;
+            animation: fadeIn 1s ease-in;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .main-content {
+            display: none;
+        }
+
+        .main-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .message-box {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            color: #333;
+            line-height: 1.6;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        .hug-animation {
+            font-size: 5em;
+            margin: 20px 0;
+            animation: hug 1.5s ease-in-out;
+        }
+
+        .floating-hearts {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 2em;
+            animation: float 3s ease-in-out;
+            opacity: 0;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) scale(1);
+                opacity: 0;
+            }
+        }
+
+        @keyframes hug {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .timer-display {
+            background: #f0f0f0;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .breathing-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 30px auto;
+            animation: breathe 4s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.3); opacity: 1; }
+        }
+
+        .breathe-text {
+            margin-top: 20px;
+            font-size: 1.2em;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        #start-screen {
+            animation: fadeIn 1s ease-in;
+        }
+
+        .welcome-emoji {
+            font-size: 4em;
+            margin-bottom: 20px;
+            animation: wave 1s ease-in-out infinite;
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(20deg); }
+            75% { transform: rotate(-20deg); }
+        }
+
+        .bubble-wrap {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .bubble {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #a8edea 0%, #667eea 100%);
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: inset 0 -5px 10px rgba(0,0,0,0.1);
+        }
+
+        .bubble:hover {
+            transform: scale(1.1);
+        }
+
+        .bubble.popped {
+            background: #f0f0f0;
+            transform: scale(0.5);
+            box-shadow: none;
+        }
+
+        .score {
+            font-size: 1.2em;
+            color: #667eea;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .pat-pat-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .pat-pat-screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .pat-head {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            cursor: pointer;
+            transition: transform 0.1s;
+            user-select: none;
+        }
+
+        .pat-head:active {
+            transform: scale(0.95);
+        }
+
+        .pat-counter {
+            font-size: 1.5em;
+            color: #667eea;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .love-message {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #333;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-hearts" id="hearts-container"></div>
+    
+    <div class="container">
+        <div id="start-screen">
+            <div class="welcome-emoji">🤗</div>
+            <h1>Hai nayulllllll 💙</h1>
+            <p class="subtitle">For you✨</p>
+            <button onclick="startExperience()" style="width: 100%; margin-top: 20px;">Start 💕</button>
+        </div>
+
+        <div id="menu-screen" class="main-content">
+            <h1>Pilih! 💙</h1>
+            <p class="subtitle">Virtual Online loving ini namanya :v ~</p>
+            <div class="button-group">
+                <button onclick="showSection('messages')">📨 Message</button>
+                <button onclick="showSection('hug')">🤗 Virtual Hug</button>
+                <button onclick="showSection('breathe')">🧘‍♀️ Breathe</button>
+                <button onclick="showSection('bubbles')">🫧 Pop Bubbles</button>
+            </div>
+        </div>
+
+        <div id="messages-screen" class="main-content">
+            <h1>Pesan Semangat 💌</h1>
+            <div class="message-box" id="message-display"></div>
+            <div class="button-group">
+                <button onclick="getNewMessage()">Pesan Lain 🔄</button>
+                <button onclick="backToMenu()">← Kembali</button>
+            </div>
+        </div>
+
+        <div id="hug-screen" class="main-content">
+            <h1>Virtual Hug 🤗</h1>
+            <div class="hug-animation" id="hug-emoji">🤗</div>
+            <p style="color: #666; margin: 20px 0;">*peluk erat-erat*<br>Kamu pasti kuat! kalo ga kuat ada bahu untuk bersandar ini 💙</p>
+            <div class="button-group">
+                <button onclick="sendHug()">Peluk Lagi! 💕</button>
+                <button onclick="backToMenu()">← Kembali</button>
+            </div>
+        </div>
+
+        <div id="breathe-screen" class="main-content">
+            <h1>Meditasi Online :v 🧘‍♀️</h1>
+            <p class="subtitle">Ikutin ritmenyaaaaaaaaaaaaaaaaaaaaaaaaaa</p>
+            <div class="breathing-circle"></div>
+            <div class="breathe-text" id="breathe-text">Tarik napas...</div>
+            <button onclick="backToMenu()" style="margin-top: 20px;">← Kembali</button>
+        </div>
+
+        <div id="bubbles-screen" class="main-content">
+            <h1>Pop the Bubbles! 🫧</h1>
+            <p class="subtitle">Pecahin semua bubble buat lepas stress~</p>
+            <div class="score">Bubble dipecahin: <span id="score">0</span>/15</div>
+            <div class="bubble-wrap" id="bubble-container"></div>
+            <div class="button-group">
+                <button onclick="resetBubbles()">Reset 🔄</button>
+                <button onclick="backToMenu()">← Kembali</button>
+            </div>
+        </div>
+
+        <div id="patpat-screen" class="main-content">
+            <h1>Pat Pat Time! 🥰</h1>
+            <p class="subtitle">Klik kepala untuk pat pat~</p>
+            <div class="pat-head" onclick="doPat()">
+                <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Face -->
+                    <circle cx="100" cy="100" r="80" fill="#ffd4a3" stroke="#333" stroke-width="3"/>
+                    <!-- Blush -->
+                    <circle cx="65" cy="110" r="12" fill="#ffb6c1" opacity="0.6"/>
+                    <circle cx="135" cy="110" r="12" fill="#ffb6c1" opacity="0.6"/>
+                    <!-- Eyes -->
+                    <circle cx="75" cy="90" r="8" fill="#333"/>
+                    <circle cx="125" cy="90" r="8" fill="#333"/>
+                    <circle cx="77" cy="88" r="3" fill="#fff"/>
+                    <circle cx="127" cy="88" r="3" fill="#fff"/>
+                    <!-- Smile -->
+                    <path d="M 70 115 Q 100 135 130 115" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div class="pat-counter">Pat: <span id="pat-count">0</span>x 💕</div>
+            <div class="love-message" id="pat-message">pat pat online! 🥰</div>
+            <button onclick="backToMenu()" style="margin-top: 20px; width: 100%;">← Kembali</button>
+        </div>
+    </div>
+
+    <script>
+        const messages = [
+            "Kamu itu lebih kuat dari yang kamu pikirin! 💪",
+            "Inget ya, every struggle you face is making you stronger. PROUD OF YOU!! 🌟",
+            "Bad days don't last forever, Besok pasti will be better ☀️",
+            "You're doing amazing sweetie! Seriously, kamu udah sejauh ini, that's already a huge achievement! 🎉",
+            "Take your time, breathe, and remember aku selalu ada buat dengerin kamu 💙",
+            "Kamu tidak sendirian kok, aku di sini always, We're in this together! 🤝",
+            "Semester ini susah, but guess what? dirimu lebih susah untuk dikalahkan! ",
+            "Remember progress, not perfection. you doing great! ",
+        ];
+
+        let popped = 0;
+        let breatheInterval;
+        let patCount = 0;
+
+        const patMessages = [
+            "Mau di pat pat?",
+            "feel better? Keep going! ✨",
+            "im proud of you🌟",
+            "Love you so much! 🥰"
+        ];
+
+        function startExperience() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('menu-screen').classList.add('active');
+            createHearts();
+        }
+
+        function showSection(section) {
+            document.querySelectorAll('.main-content').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            if (section === 'messages') {
+                document.getElementById('messages-screen').classList.add('active');
+                getNewMessage();
+            } else if (section === 'hug') {
+                document.getElementById('hug-screen').classList.add('active');
+                sendHug();
+            } else if (section === 'breathe') {
+                document.getElementById('breathe-screen').classList.add('active');
+                startBreathing();
+            } else if (section === 'bubbles') {
+                document.getElementById('bubbles-screen').classList.add('active');
+                createBubbles();
+            }
+        }
+
+        function backToMenu() {
+            if (breatheInterval) clearInterval(breatheInterval);
+            document.querySelectorAll('.main-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById('menu-screen').classList.add('active');
+        }
+
+        function getNewMessage() {
+            const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+            document.getElementById('message-display').textContent = randomMessage;
+            createHearts();
+        }
+
+        function sendHug() {
+            const hugEmoji = document.getElementById('hug-emoji');
+            hugEmoji.style.animation = 'none';
+            setTimeout(() => {
+                hugEmoji.style.animation = 'hug 1.5s ease-in-out';
+            }, 10);
+            createHearts();
+        }
+
+        function createHearts() {
+            const container = document.getElementById('hearts-container');
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = '💙';
+            heart.style.left = Math.random() * window.innerWidth + 'px';
+            container.appendChild(heart);
+            setTimeout(() => heart.remove(), 3000);
+        }
+
+        function startBreathing() {
+            const text = document.getElementById('breathe-text');
+            let phase = 0;
+            const phases = ['Tarik napas...', 'Tahan...', 'Hembuskan...', 'Istirahat...'];
+            
+            breatheInterval = setInterval(() => {
+                text.textContent = phases[phase];
+                phase = (phase + 1) % 4;
+            }, 4000);
+        }
+
+        function createBubbles() {
+            const container = document.getElementById('bubble-container');
+            container.innerHTML = '';
+            popped = 0;
+            document.getElementById('score').textContent = '0';
+            
+            for (let i = 0; i < 15; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                bubble.onclick = function() {
+                    if (!this.classList.contains('popped')) {
+                        this.classList.add('popped');
+                        popped++;
+                        document.getElementById('score').textContent = popped;
+                        if (popped === 15) {
+                            setTimeout(() => {
+                                showPatPat();
+                            }, 500);
+                        }
+                    }
+                };
+                container.appendChild(bubble);
+            }
+        }
+
+        function showPatPat() {
+            document.querySelectorAll('.main-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById('patpat-screen').classList.add('active');
+            patCount = 0;
+            document.getElementById('pat-count').textContent = '0';
+            document.getElementById('pat-message').textContent = 'pat pat online! 🥰';
+        }
+
+        function doPat() {
+            patCount++;
+            document.getElementById('pat-count').textContent = patCount;
+            
+            const messageIndex = Math.min(Math.floor(patCount / 3), patMessages.length - 1);
+            document.getElementById('pat-message').textContent = patMessages[messageIndex];
+            
+            createHearts();
+            
+            // Animation effect
+            const head = document.querySelector('.pat-head');
+            head.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                head.style.transform = 'scale(1)';
+            }, 100);
+        }
+
+        function resetBubbles() {
+            createBubbles();
+        }
+
+        setInterval(createHearts, 3000);
+    </script>
+</body>
+</html>
